@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+    <style>
+      body {
+         font-family: Arial, sans-serif;
+         background-color: #f6f8fa;
+         text-align: center;
+         padding: 30px;
+      }
+
+      h1 {
+         color: #333;
+      }
+
+      #dogGallery {
+         display: grid;
+         grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+         gap: 20px;
+         justify-content: center;
+         margin-top: 30px;
+      }
+
+      .dog-card {
+         background: #fff;
+         border-radius: 12px;
+         box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+         overflow: hidden;
+         transition: transform 0.2s;
+      }
+
+      .dog-card:hover {
+         transform: scale(1.05);
+      }
+
+      .dog-card img {
+         width: 100%;
+         height: 250px;
+         object-fit: cover;
+      }
+
+      button {
+         margin-top: 30px;
+         background-color: #4CAF50;
+         color: white;
+         padding: 12px 24px;
+         border: none;
+         border-radius: 8px;
+         cursor: pointer;
+         font-size: 16px;
+      }
+
+      button:hover {
+         background-color: #45a049;
+      }
+  </style>
+  </head>
+  <body>
+   <h1>Галерея собак</h1>
+
+  <div id="dogGallery"></div>
+
+  <button id="loadMore">Показати ще</button>
+
+  <script>
+    class DogAPI {
+      constructor() {
+        this.url = 'https://dog.ceo/api/breeds/image/random/10'
+      }
+
+      async getDogs() {
+        try {
+          const res = await fetch(this.url)
+          const data = await res.json()
+          return data.message
+        } catch (error) {
+          console.error('Помилка при завантаженні даних:', error)
+          return []
+        }
+      }
+    }
+
+    class DogUI {
+      constructor(containerId) {
+        this.container = document.getElementById(containerId)
+      }
+
+      addDogs(images) {
+        const fragment = document.createDocumentFragment()
+
+        images.forEach(imgUrl => {
+          const card = document.createElement('div')
+          card.classList.add('dog-card')
+          card.innerHTML = `<img src="${imgUrl}" alt="Dog Image">`
+          fragment.appendChild(card)
+        })
+
+        this.container.appendChild(fragment)
+      }
+    }
+
+    const api = new DogAPI()
+    const ui = new DogUI('dogGallery')
+    const loadMoreBtn = document.getElementById('loadMore')
+
+    async function loadInitialDogs() {
+      const dogs = await api.getDogs()
+      ui.addDogs(dogs)
+    }
+
+    loadMoreBtn.addEventListener('click', async () => {
+      const newDogs = await api.getDogs()
+      ui.addDogs(newDogs)
+    })
+
+    loadInitialDogs()
+  </script>
+  </body>
+</html>
